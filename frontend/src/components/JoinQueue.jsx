@@ -159,7 +159,7 @@ export default function JoinQueue() {
               Your token number
             </p>
 
-            <p className="text-5xl font-bold text-blue-700 mt-3 break-words">
+            <p className="text-5xl font-bold text-blue-700 mt-3 wrap-break-word">
               {token.tokenNumber}
             </p>
 
@@ -260,7 +260,7 @@ export default function JoinQueue() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-600 break-words">
+            <p className="text-sm text-red-600 wrap-break-word">
               {error}
             </p>
           )}
