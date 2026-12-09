@@ -1,44 +1,75 @@
-import {model, Schema} from "mongoose";
+
+import { model, Schema } from "mongoose";
 import bcrypt from "bcrypt";
 
-const ownerSchema = new Schema({
-    owner:{
-        type: Schema.Types.ObjectId,
-        ref: "User",
-        required: true,
-        unique: true,
-    },
-    businessname:{
-        type: String,
-        required: true,
-        trim: true,
-    },
-    ownerpassword:{
-        type: String,
-        required: true,
-        trim: true 
-    },
-    services:[
-        {
-            serviceName:{
-                type: String,
-                required: true,
-                trim: true,
-            },
-            duration: {
-                type: Number,
-                required: true,
-            }
-        }
-    ]
-},{timestamps: true});
+const serviceSchema = new Schema({
+  serviceName: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  duration: {
+    type: Number,
+    required: true,
+    min: 1,
+  },
+});
 
-ownerSchema.pre('save',async function (){
-    if (!this.isModified("ownerpassword")) return;
-    const hashedOwnerPassword = await bcrypt.hash(this.ownerpassword.toString(),12);
-    this.ownerpassword = hashedOwnerPassword;
-})
+const workerSchema = new Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+  },
+  serviceId: {
+    type: Schema.Types.ObjectId,
+    required: true,
+  },
+  active: {
+    type: Boolean,
+    default: true,
+  },
+});
 
-const OwnerModel = model('Owner',ownerSchema);
+const ownerSchema = new Schema(
+  {
+    owner: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      unique: true,
+    },
+
+    businessname: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    ownerpassword: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    services: [serviceSchema],
+
+    workers: [workerSchema],
+  },
+  { timestamps: true }
+);
+
+ownerSchema.pre("save", async function () {
+  if (!this.isModified("ownerpassword")) {
+    return;
+  }
+
+  this.ownerpassword = await bcrypt.hash(
+    this.ownerpassword.toString(),
+    12
+  );
+});
+
+const OwnerModel = model("Owner", ownerSchema);
 
 export default OwnerModel;

@@ -16,6 +16,7 @@
     "axios": "^1.20.0",
     "dotenv": "^18.0.7",
     "nodemailer": "^10.0.14",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",

@@ -1,16 +1,27 @@
+
 import jwt from "jsonwebtoken";
 
 export const verifyToken = (req, res, next) => {
   try {
-    console.log("verifyToken hit", req.cookies);
-    const token = req.cookies.authToken;
-    if (!token) return res.status(400).json({message: "Authentication required"});
-    const payload = jwt.verify(token, process.env.AUTH_SECRET);
-    console.log(payload);
+    const token = req.cookies?.authToken;
+
+    if (!token) {
+      return res.status(401).json({
+        message: "Authentication required. Please login.",
+      });
+    }
+
+    const payload = jwt.verify(
+      token,
+      process.env.AUTH_SECRET
+    );
+
     req.user = payload;
+
     next();
   } catch (err) {
-    console.log(err);
-    return res.status(401).json({message: "Unauthorized"});
+    return res.status(401).json({
+      message: "Invalid or expired login session",
+    });
   }
 };

@@ -1,103 +1,104 @@
-import { Button, Card, Form, Input } from "antd";
-import { LockOutlined, UserOutlined } from "@ant-design/icons";
-import { Link } from "react-router-dom";
+
 import { useState } from "react";
-import { toast } from "react-toastify";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import http from "../utils/http";
-const { Item } = Form;
 
 const Login = () => {
-
   const navigate = useNavigate();
 
-  const [loginForm] = Form.useForm();
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const onFinish = async (values) => {
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
     try {
       setLoading(true);
-      console.log("SENDING REQUEST", values);
-      const { data } = await http.post("/api/auth/login", values);
-      console.log("RESPONSE", data);
-        toast.success("Login successful");
-        return navigate("/app/user/access");
-      
+
+      await http.post("/api/auth/login", form);
+
+      navigate("/app/user/access");
     } catch (err) {
-      toast.error(err.response ? err.response.data.message : err.message);
+      setError(
+        err.response?.data?.message || "Login failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex">
-      <div className="w-1/2 hidden md:flex items-center justify-center">
-        <img
-          src="img2.jpg"
-          alt="Bank"
-          className="w-4/5 object-contain "
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-xl bg-white p-8 shadow-md"
+      >
+        <h1 className="mb-2 text-3xl font-bold text-center">
+          Welcome to QueueFlow
+        </h1>
+
+        <p className="mb-6 text-center text-gray-500">
+          Login to manage your queue
+        </p>
+
+        {error && (
+          <p className="mb-4 rounded bg-red-100 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <label className="mb-1 block">Email</label>
+        <input
+          name="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+          placeholder="Enter your email"
+          className="mb-4 w-full rounded border p-3"
+          required
         />
-      </div>
-      <div className="w-full md:w-1/2 flex items-center justify-center p-2 md:p-6 bg-white">
-        <Card className="border border-black! w-full max-w-sm shadow-md">
-          <h2 className="font-bold text-[#1616d3ad] text-2xl text-center mb-6 ">
-            Login
-          </h2>
-          <Form name="login-form" 
-          layout="vertical"
-          onFinish={onFinish}
-          form={loginForm}
-          >
-            <Item name="email" label="Email:" rules={[{ required: true }]}>
-              <Input
-                prefix={<UserOutlined />}
-                placeholder="Enter your username"
-              />
-            </Item>
-            <Item
-              name="password"
-              label="Password:"
-              rules={[{ required: true }]}
-            >
-              <Input.Password
-                prefix={<LockOutlined />}
-                placeholder="Enter your password"
-              />
-            </Item>
-            <Item>
-              <Button
-                type="text"
-                htmlType="submit"
-                block
-                className="bg-[#1616d3ad]! text-white! font-bold!
-                active:scale-95"
-                loading={loading}
-              >
-                Login
-              </Button>
-            </Item>
-          </Form>
-          <div className="flex items-center justify-between">
-            <Link
-              style={{ textDecoration: "underline" }}
-              to="/forgot-password"
-              className="text-[#1616d3ad]! font-bold!"
-            >
-              Forgot Password
-            </Link>
-            <Link
-              style={{ textDecoration: "underline" }}
-              to="/signup"
-              className="text-[#1616d3ad]! font-bold!"
-            >
-              Don't have an account
-            </Link>
-          </div>
-        </Card>
-      </div>
+
+        <label className="mb-1 block">Password</label>
+        <input
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          placeholder="Enter your password"
+          className="mb-6 w-full rounded border p-3"
+          required
+        />
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+        >
+          {loading ? "Logging in..." : "Login"}
+        </button>
+
+        <p className="mt-5 text-center text-sm">
+          Don't have an account?{" "}
+          <Link to="/signup" className="font-semibold text-blue-600">
+            Sign up
+          </Link>
+        </p>
+      </form>
     </div>
   );
 };
+
 export default Login;

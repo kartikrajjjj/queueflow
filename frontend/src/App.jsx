@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -17,6 +18,8 @@ import Signup from "./components/Signup.jsx";
 import HomePage from "./components/HomePage.jsx";
 import ForgotPassword from "./components/forgotPassword.jsx";
 import Services from "./components/Owner/services.jsx";
+import Staff from "./components/Owner/staff.jsx";
+import JoinQueue from "./components/JoinQueue.jsx";
 
 function App() {
   return (
@@ -27,6 +30,7 @@ function App() {
         <Route path="/signup" element={<Signup />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/ownersignup" element={<OwnerSignup />} />
+        <Route path="/join/:businessId" element={<JoinQueue />} />
 
         {/* Normal user area */}
         <Route
@@ -52,16 +56,8 @@ function App() {
           }
         >
           <Route index element={<OwnerDashboard />} />
-
-          <Route
-            path="services"
-            element={<Services />}
-          />
-
-          <Route
-            path="staff"
-            element={<div>Staff page (in progress)</div>}
-          />
+          <Route path="services" element={<Services />} />
+          <Route path="staff" element={<Staff />} />
 
           <Route
             path="stats"

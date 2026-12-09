@@ -1,168 +1,134 @@
-import { Button, Card, Form, Input } from "antd";
-import { LockOutlined, PhoneOutlined, UserOutlined } from "@ant-design/icons";
-import { Link } from "react-router-dom";
-import Home from "../layout/Home.jsx";
+
 import { useState } from "react";
-import { toast } from "react-toastify";
-import http from "../utils/http"; 
+import { Link, useNavigate } from "react-router-dom";
+import http from "../utils/http";
 
-
-const { Item } = Form;
 const Signup = () => {
+  const navigate = useNavigate();
 
-  const[signupForm] = Form.useForm();
-  
+  const [form, setForm] = useState({
+    fullname: "",
+    email: "",
+    mobile: "",
+    password: "",
+  });
 
-  const [formData, setFormData] = useState(null);
-  const [otp, setOtp] = useState(null);
   const [loading, setLoading] = useState(false);
-  const onFinish = async (values) => {
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters");
+      return;
+    }
+
     try {
-        console.log("Entered Signup");
       setLoading(true);
-      const { data } = await http.post("/api/auth/send-mail", values);
-      setOtp(data.otp);
-      setFormData(values);
+
+      await http.post("/api/auth/signup", form);
+
+      alert("Account created successfully. Please login.");
+      navigate("/");
     } catch (err) {
-      toast.error(err.response ? err.response.data.message : err.message);
-      setOtp(null);
-      setFormData(null);
+      setError(
+        err.response?.data?.message || "Signup failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const onSignup = async (values) => {
-    try {
-        console.log("Entered onSignup");
-      if(Number(values.otp)!=Number(otp))
-        return toast.error("Invalid OTP");
-      setLoading(true);
-      await http.post("/api/auth/signup", formData);
-      toast.success("Signup successful");
-      setOtp(null);
-      setFormData(null);
-      signupForm.resetFields();
-    } catch (err) {
-      toast.error(err.response ? err.response.data.message : err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
   return (
-    <Home>
-      <div className="flex">
-        <div className="w-1/2 hidden md:flex items-center justify-center">
-          <img
-            src="img1-expense-tracker.jpg"
-            alt="Bank"
-            className="w-4/5 object-contain "
-          />
-        </div>
-        <div className="w-full md:w-1/2 flex items-center justify-center p-2 md:p-6 bg-white">
-          <Card className="border border-black! w-full max-w-sm shadow-md">
-            <h2 className="font-bold text-[#1616d3ad] text-2xl text-center mb-6 ">
-              Digital Queue
-            </h2>
-            {otp ? (
-              <Form name="otp-form"
-               layout="vertical"
-               onFinish={onSignup}
-               >
-                <Item
-                  name="otp"
-                  label="OTP:"
-                  rules={[{ required: true }]}
-                >
-                  <Input.OTP
-                    prefix={<UserOutlined />}
-                    placeholder="Enter your full name"
-                  />
-                </Item>
-                <Item>
-                  <Button
-                    loading={loading}
-                    type="text"
-                    htmlType="submit"
-                    block
-                    className="bg-[#1616d3ad]! text-white! font-bold!
-                  active:scale-95"
-                  >
-                    Verify now
-                  </Button>
-                </Item>
-              </Form>
-            ) : (
-              <Form name="signup-form"
-               layout="vertical"
-               onFinish={onFinish}
-               form={signupForm}
-               >
-                <Item
-                  name="fullname"
-                  label="Full Name:"
-                  rules={[{ required: true }]}
-                >
-                  <Input
-                    prefix={<UserOutlined />}
-                    placeholder="Enter your full name"
-                  />
-                </Item>
-                <Item
-                  name="mobile"
-                  label="Mobile: "
-                  rules={[{ required: true }]}
-                >
-                  <Input
-                    prefix={<PhoneOutlined />}
-                    placeholder="Enter your mobile no."
-                  />
-                </Item>
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <form
+        onSubmit={handleSubmit}
+        className="w-full max-w-md rounded-xl bg-white p-8 shadow-md"
+      >
+        <h1 className="mb-2 text-3xl font-bold text-center">
+          Create Account
+        </h1>
 
-                <Item name="email" label="Email:" rules={[{ required: true }]}>
-                  <Input
-                    prefix={<UserOutlined />}
-                    placeholder="Enter your username"
-                  />
-                </Item>
-                <Item
-                  name="password"
-                  label="Password:"
-                  rules={[{ required: true }]}
-                >
-                  <Input.Password
-                    prefix={<LockOutlined />}
-                    placeholder="Enter your password"
-                  />
-                </Item>
-                <Item>
-                  <Button
-                    loading={loading}
-                    type="text"
-                    htmlType="submit"
-                    block
-                    className="bg-[#1616d3ad]! text-white! font-bold!
-                  active:scale-95"
-                  >
-                    Signup
-                  </Button>
-                </Item>
-              </Form>
-            )}
-            <div className="flex items-center justify-between">
-              <div></div>
-              <Link
-                style={{ textDecoration: "underline" }}
-                to="/"
-                className="text-[#1616d3ad]! font-bold!"
-              >
-                Already have an account
-              </Link>
-            </div>
-          </Card>
-        </div>
-      </div>
-    </Home>
+        <p className="mb-6 text-center text-gray-500">
+          Sign up to get started with QueueFlow
+        </p>
+
+        {error && (
+          <p className="mb-4 rounded bg-red-100 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <label className="mb-1 block">Full name</label>
+        <input
+          name="fullname"
+          value={form.fullname}
+          onChange={handleChange}
+          placeholder="Enter your full name"
+          className="mb-4 w-full rounded border p-3"
+          required
+        />
+
+        <label className="mb-1 block">Email</label>
+        <input
+          name="email"
+          type="email"
+          value={form.email}
+          onChange={handleChange}
+          placeholder="Enter your email"
+          className="mb-4 w-full rounded border p-3"
+          required
+        />
+
+        <label className="mb-1 block">Mobile number</label>
+        <input
+          name="mobile"
+          type="tel"
+          value={form.mobile}
+          onChange={handleChange}
+          placeholder="Enter your mobile number"
+          className="mb-4 w-full rounded border p-3"
+          required
+        />
+
+        <label className="mb-1 block">Password</label>
+        <input
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          placeholder="At least 6 characters"
+          className="mb-6 w-full rounded border p-3"
+          minLength={6}
+          required
+        />
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full rounded bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+        >
+          {loading ? "Creating account..." : "Sign Up"}
+        </button>
+
+        <p className="mt-5 text-center text-sm">
+          Already have an account?{" "}
+          <Link to="/" className="font-semibold text-blue-600">
+            Login
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 };
+
 export default Signup;
